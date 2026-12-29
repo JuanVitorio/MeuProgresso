@@ -1,0 +1,29 @@
+# Segredos
+.env
+.env.*
+*.pem
+*.key
+
+# Dados pessoais: nunca versionar
+emails-liberados*
+supabase/seed*.sql
+supabase/*.local.sql
+*.csv
+*.xlsx
+
+# Fotos e vídeos pessoais (ficam só no Supabase Storage)
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.mp4
+*.mov
+*.webm
+
+# Ferramentas locais
+.claude/
+.vercel/
+node_modules/
+.DS_Store
+Thumbs.db
