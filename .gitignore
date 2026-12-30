@@ -1,0 +1,34 @@
+# Dados pessoais: nunca versionar
+db.sqlite3
+db.sqlite3-journal
+media/
+backups/
+*.csv
+*.xlsx
+
+# Segredos
+.secret_key
+.env
+.env.*
+*.pem
+*.key
+
+# Fotos e vídeos soltos
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.mp4
+*.mov
+*.webm
+
+# Python / ferramentas locais
+__pycache__/
+*.pyc
+.venv/
+venv/
+staticfiles/
+.claude/
+.DS_Store
+Thumbs.db
