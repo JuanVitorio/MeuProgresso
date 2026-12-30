@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -10,35 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="{% static 'progresso/css/style.css' %}">
 </head>
 <body>
 
-<!-- ============ Login ============ -->
-<div id="auth">
-<div class="atop"><div>
-<h1>Meu progresso</h1><p>Seu peso, suas medidas, semana a semana.</p>
-<svg viewBox="0 0 400 120" fill="none" aria-hidden="true"><path d="M-400 6H12L70 26 128 22 186 48 244 60" stroke="#4d9bff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M244 60 366 98" stroke="#8fa9c6" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/><g fill="#4d9bff"><circle cx="12" cy="6" r="7"/><circle cx="70" cy="26" r="7"/><circle cx="128" cy="22" r="7"/><circle cx="186" cy="48" r="7"/></g><circle cx="244" cy="60" r="13" fill="#fff"/><circle cx="376" cy="101" r="13" stroke="#fff" stroke-width="6"/></svg>
-</div></div>
-<main>
-<form id="a_f" novalidate>
-<h2 id="a_t">Entrar</h2><p class="sub" id="a_s">Acesse seus registros.</p>
-<label id="a_L_name" hidden>Nome<input id="a_name" autocomplete="name" aria-describedby="a_e_name"><span class="er" id="a_e_name" aria-live="polite"></span></label>
-<label id="a_L_email">E-mail<input id="a_email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="a_e_email"><span class="er" id="a_e_email" aria-live="polite"></span></label>
-<div id="a_L_pass"><label for="a_pass" id="a_pass_l">Senha</label><span class="pw"><input id="a_pass" type="password" autocomplete="current-password" aria-describedby="a_e_pass"><button type="button" id="a_eye" aria-pressed="false">Mostrar</button></span><span class="er" id="a_e_pass" aria-live="polite"></span></div>
-<button type="button" class="link" id="a_forgot">Esqueci minha senha</button>
-<button class="main" id="a_go">Entrar</button>
-<p id="a_msg" role="alert" hidden></p>
-<div id="a_L_google"><p class="or">ou</p><button type="button" id="a_google">Continuar com o Google</button></div>
-<p class="sw" id="a_L_sw"><span id="a_q">Ainda não tem conta?</span> <button type="button" class="link" id="a_sw">Criar conta</button></p>
-</form>
-<div id="a_ok" role="status" hidden><h2 id="a_okt"></h2><p class="sub" id="a_oks"></p><button class="main" id="a_back">Voltar ao login</button></div>
-<p class="note">App pessoal: só e-mails liberados conseguem criar conta.</p>
-</main>
-</div>
-
 <!-- ============ App ============ -->
-<div id="app" hidden>
+<div id="app">
 <header><div class="w"><button id="menuBtn" aria-label="Abrir menu" aria-haspopup="dialog"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M4 7h18M4 13h18M4 19h18"/></svg></button><b id="where">Início</b></div></header>
 <p id="status" class="w" role="status" hidden></p>
 
@@ -62,7 +39,7 @@
 <div id="cyes" hidden><div class="card pair"><label>De<select id="s_a"></select></label><label>Até<select id="s_b"></select></label></div><div id="cout"></div></div></section>
 <section id="historico" class="view w" hidden><div class="head"><h1>Histórico</h1><button class="main" data-new>Registrar</button></div><div id="hlist"></div></section>
 
-<dialog id="menu" aria-label="Menu"><div class="head"><h2>Menu</h2><button class="x" data-x aria-label="Fechar menu">×</button></div><nav aria-label="Seções"><a href="#inicio">Início</a><a href="#medidas">Medidas</a><a href="#historico">Histórico</a><a href="#comparar">Comparar</a><a href="#diario">Diário</a></nav><hr><button class="g0" data-goal>Editar meta</button><button class="g0" id="logout">Sair</button></dialog>
+<dialog id="menu" aria-label="Menu"><div class="head"><h2>Menu</h2><button class="x" data-x aria-label="Fechar menu">×</button></div><nav aria-label="Seções"><a href="#inicio">Início</a><a href="#medidas">Medidas</a><a href="#historico">Histórico</a><a href="#comparar">Comparar</a><a href="#diario">Diário</a></nav><hr><button class="g0" data-goal>Editar meta</button></dialog>
 <dialog id="det" aria-labelledby="dett"><div class="head"><h2 id="dett"></h2><button class="link" data-x>Fechar</button></div><div id="dbox"></div></dialog>
 <dialog id="view" aria-label="Foto ou vídeo"><div id="vbox"></div><div class="act" style="align-items:center;justify-content:space-between;margin-top:8px"><span id="vcap"></span><button class="link" data-x>Fechar</button></div></dialog>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button class="link" id="undo">Desfazer</button></div>
@@ -85,6 +62,6 @@
 </div>
 
 <noscript><p style="padding:24px">O Meu progresso precisa de JavaScript para funcionar.</p></noscript>
-<script type="module" src="js/main.js"></script>
+<script type="module" src="{% static 'progresso/js/main.js' %}"></script>
 </body>
 </html>

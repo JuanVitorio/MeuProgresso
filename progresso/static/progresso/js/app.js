@@ -1,9 +1,9 @@
 // O app em si: início, medidas, histórico, comparar, diário, meta.
-// Os dados vêm de js/store.js (Supabase). Chamado por js/main.js depois do login.
+// Os dados vêm de js/store.js (API do Django). Chamado por js/main.js.
 import { createStore } from './store.js';
 
-export function start(sb, user, logout) {
-  const store = createStore(sb, user.id);
+export function start() {
+  const store = createStore();
   const $ = i => document.getElementById(i), M = [['waist', 'Cintura', 'cm'], ['hip', 'Quadril', 'cm'], ['chest', 'Peito', 'cm'], ['arm', 'Braço', 'cm'], ['thigh', 'Coxa', 'cm'], ['fat', 'Gordura', '%']];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const n = (v, d = 1) => Number(v).toLocaleString('pt-BR', { maximumFractionDigits: d });
@@ -126,7 +126,7 @@ export function start(sb, user, logout) {
     if (r.date !== editC && C.some(c => c.date === r.date)) return E('Já existe um registro nesta data. Edite pelo Histórico ou escolha outra.');
     save($('fc'), 'ec', async () => {
       const q = P.filter(m => !m.id);
-      for (let i = 0; i < q.length; i++) { $('ec').textContent = 'Enviando ' + (i + 1) + ' de ' + q.length + '…'; try { const u = await store.upload(q[i].blob); q[i].id = u.id; q[i].fresh = 1; } catch (x) { throw { up: x?.code || 'x' }; } }
+      for (let i = 0; i < q.length; i++) { $('ec').textContent = 'Enviando ' + (i + 1) + ' de ' + q.length + '…'; try { const u = await store.upload(q[i].blob); q[i].id = u.id; urls[u.id] = u.url; q[i].fresh = 1; } catch (x) { throw { up: x?.code || 'x' }; } }
       $('ec').textContent = ''; r.media = P.map(m => ({ id: m.id, kind: m.kind })); const g = gone;
       await store.saveCheckin(r); if (editC && editC !== r.date) await store.deleteCheckin(editC);
       P.forEach(m => m.fresh = 0); drop(g);
@@ -145,9 +145,8 @@ export function start(sb, user, logout) {
   };
   const openG = () => { $('g_goal').value = G ? String(G.goal).replace('.', ',') : ''; $('g_date').value = G ? G.date : ''; $('eg').textContent = ''; $('dg').showModal(); };
   $('newDay').onclick = () => openD(); $('undo').onclick = async () => { $('toast').hidden = true; clearTimeout(tt); doneF = null; try { await undoF(); } catch (e) { toast(FAIL); } };
-  $('logout').onclick = () => logout();
   document.addEventListener('click', async e => {
-    const b = e.target.closest('button'); if (!b || !$('app').contains(b)) return; const d = b.dataset;
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if ('new' in d) openC(C.find(c => c.date === iso(new Date()))); else if ('goal' in d) { $('menu').close(); openG(); } else if (d.rm) { const m = P.splice(+d.rm, 1)[0]; if (m.id && !m.fresh) gone.push(m.id); else if (m.id) drop([m.id]); pend(); } else if (d.v) { const c = C.find(c => c.date === d.d), m = c?.media.find(m => m.id === d.v); if (!m) return; $('vbox').innerHTML = m.kind === 'video' ? '<video controls playsinline src="' + esc(src(m)) + '"></video>' : '<img alt="Foto de ' + esc(fd(c.date)) + '" src="' + esc(src(m)) + '">'; $('vcap').textContent = fd(c.date, { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + n(c.weight) + ' kg'; $('view').showModal(); } else if ('x' in d) b.closest('dialog').close(); else if (d.det) { detail(d.det); $('det').showModal(); } else if (d.ec) { $('det').close(); openC(C.find(c => c.date === d.ec)); } else if (d.ej) openD(J.find(j => j.id === d.ej));
     else if (d.xc || d.xj) {
       const o = d.xc ? C.find(c => c.date === d.xc) : J.find(j => j.id === d.xj); if (!o) return; const { id, ...keep } = o; if (d.xc) $('det').close();
@@ -165,10 +164,8 @@ export function start(sb, user, logout) {
     C = d.checkins.filter(c => c.date && c.weight != null).sort((a, b) => a.date < b.date ? -1 : 1); J = d.diary; G = d.goal; urls = d.urls; loaded = true;
     $('status').hidden = true; render();
   }
-  const timer = setTimeout(() => { if (!allLoaded()) bad('Está demorando para carregar. Confira a conexão e se você entrou na sua conta.'); }, 10000);
+  const timer = setTimeout(() => { if (!allLoaded()) bad('Está demorando para carregar. Confira se o servidor (manage.py runserver) está rodando.'); }, 10000);
   refresh().then(() => clearTimeout(timer)).catch(() => { clearTimeout(timer); bad('Não consegui carregar seus dados. Recarregue a página.'); });
-  // Os links assinados das fotos duram 1 h: renova antes de vencer.
-  setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, 45 * 60 * 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && loaded) refresh().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && loaded) refresh().catch(() => {}); });
   route();
 }

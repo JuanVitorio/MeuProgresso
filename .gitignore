@@ -1,17 +1,19 @@
+# Dados pessoais: nunca versionar
+db.sqlite3
+db.sqlite3-journal
+media/
+backups/
+*.csv
+*.xlsx
+
 # Segredos
+.secret_key
 .env
 .env.*
 *.pem
 *.key
 
-# Dados pessoais: nunca versionar
-emails-liberados*
-supabase/seed*.sql
-supabase/*.local.sql
-*.csv
-*.xlsx
-
-# Fotos e vídeos pessoais (ficam só no Supabase Storage)
+# Fotos e vídeos soltos
 *.jpg
 *.jpeg
 *.png
@@ -21,9 +23,12 @@ supabase/*.local.sql
 *.mov
 *.webm
 
-# Ferramentas locais
+# Python / ferramentas locais
+__pycache__/
+*.pyc
+.venv/
+venv/
+staticfiles/
 .claude/
-.vercel/
-node_modules/
 .DS_Store
 Thumbs.db

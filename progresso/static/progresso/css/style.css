@@ -14,32 +14,6 @@ section{padding-block:20px}
 .card{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ===== Login (tudo dentro de #auth) ===== */
-#auth .atop{background:var(--navy);color:#fff;padding:calc(36px + env(safe-area-inset-top,0px)) 24px 84px;overflow:hidden}
-#auth .atop div{max-width:440px;margin:auto}
-#auth .atop h1{font-size:38px}
-#auth .atop p{margin-top:8px;font-size:18px;color:#c9d8ea}
-#auth .atop svg{display:block;width:100%;height:auto;margin-top:22px;overflow:visible}
-#auth main{max-width:488px;margin:-56px auto 0;padding:0 max(20px,env(safe-area-inset-right,0px)) 32px max(20px,env(safe-area-inset-left,0px))}
-#auth form,#a_ok{background:#fff;border-radius:22px;padding:24px 22px;box-shadow:0 1px 2px #14304f14,0 10px 28px #14304f24}
-#auth h2{font-size:26px;line-height:1.15}
-#auth .sub{color:var(--soft);margin-top:4px}
-#auth label{margin-top:16px}
-#auth input{height:52px;padding:0 14px}
-#auth input[aria-invalid=true]{border:2px solid var(--bad)}
-#auth .pw{position:relative;display:block}#auth .pw input{padding-right:92px}
-#auth .pw button{position:absolute;right:4px;top:8px;padding:0 12px;color:var(--hot);font-weight:500}
-#auth .er{display:block;color:var(--bad);font-size:14px}
-#auth .main{width:100%;min-height:54px;margin-top:20px;font-size:18px}
-#auth .link{padding:0 4px}
-#auth .or{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:15px;margin:16px 0}
-#auth .or::before,#auth .or::after{content:'';flex:1;border-top:1px solid var(--line)}
-#a_google{width:100%;min-height:54px;border:1px solid #b9c5d6;background:#fff;font-size:17px;font-weight:500}
-#auth .sw{text-align:center;margin-top:12px}#a_forgot{margin:6px 0 -8px}
-#auth .note{text-align:center;color:var(--soft);font-size:14px;margin-top:18px}
-#a_msg{margin-top:14px;color:var(--bad);font-size:15px}
-#a_msg.ok{color:var(--ink)}
-
 /* ===== App: cabeçalho e início ===== */
 header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:2;padding-top:env(safe-area-inset-top,0px)}
 header .w{display:flex;align-items:center;gap:10px;min-height:60px}
