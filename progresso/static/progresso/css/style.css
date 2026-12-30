@@ -71,3 +71,13 @@ input,textarea{width:100%;min-height:48px;margin-top:4px;padding:10px 12px;backg
 textarea{min-height:110px;resize:vertical}
 .err{color:var(--bad);min-height:1.5em}.act{display:flex;gap:10px;justify-content:flex-end}
 #toast .link{color:#fff}#toast{position:fixed;inset:auto 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:var(--navy);color:#fff;border-radius:14px;padding:6px 8px 6px 16px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+
+/* ===== Computador: menu fixo na lateral (o hambúrguer é só do celular) ===== */
+@media (min-width:900px){
+  #menuBtn,#menu .x{display:none}
+  #app{padding-left:260px}
+  header .w{min-height:64px}
+  #menu{position:fixed;inset:0 auto 0 0;z-index:3;width:260px;height:100dvh;margin:0;border-radius:0;box-shadow:1px 0 0 var(--line),4px 0 18px #14304f12}
+  #menu .head{padding-left:14px}
+  #toast{left:276px}
+}
