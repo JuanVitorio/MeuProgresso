@@ -97,7 +97,14 @@ export function start() {
     s.innerHTML = o;
   }
   const ro = new ResizeObserver(draw); ro.observe($('chart'));
-  const V = ['inicio', 'medidas', 'historico', 'comparar', 'diario']; $('menuBtn').onclick = () => $('menu').showModal(); $('menu').onclick = e => { if (e.target === $('menu') || e.target.closest('a')) $('menu').close(); }; $('view').addEventListener('close', () => $('vbox').textContent = '');
+  const V = ['inicio', 'medidas', 'historico', 'comparar', 'diario']; // Celular: menu em gaveta (hambúrguer). Computador (>= 900px): menu fixo na lateral.
+  const desk = matchMedia('(min-width: 900px)');
+  const closeMenu = () => { if (!desk.matches) $('menu').close(); };
+  const syncMenu = () => { if (desk.matches) { if (!$('menu').open) $('menu').show(); } else if ($('menu').open) $('menu').close(); };
+  desk.addEventListener('change', syncMenu);
+  $('menu').addEventListener('close', () => { if (desk.matches) $('menu').show(); });
+  syncMenu();
+  $('menuBtn').onclick = () => $('menu').showModal(); $('menu').onclick = e => { if (e.target === $('menu') || e.target.closest('a')) closeMenu(); }; $('view').addEventListener('close', () => $('vbox').textContent = '');
   function route() { const v = V.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio'; V.forEach(x => $(x).hidden = x !== v); document.querySelectorAll('nav a').forEach(x => x.getAttribute('href') === '#' + v ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); $('where').textContent = document.querySelector('nav a[aria-current]').textContent; scrollTo(0, 0); draw(); }
   addEventListener('hashchange', route);
   const F = ['weight', ...M.map(m => m[0]), 'train'];
@@ -147,7 +154,7 @@ export function start() {
   $('newDay').onclick = () => openD(); $('undo').onclick = async () => { $('toast').hidden = true; clearTimeout(tt); doneF = null; try { await undoF(); } catch (e) { toast(FAIL); } };
   document.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if ('new' in d) openC(C.find(c => c.date === iso(new Date()))); else if ('goal' in d) { $('menu').close(); openG(); } else if (d.rm) { const m = P.splice(+d.rm, 1)[0]; if (m.id && !m.fresh) gone.push(m.id); else if (m.id) drop([m.id]); pend(); } else if (d.v) { const c = C.find(c => c.date === d.d), m = c?.media.find(m => m.id === d.v); if (!m) return; $('vbox').innerHTML = m.kind === 'video' ? '<video controls playsinline src="' + esc(src(m)) + '"></video>' : '<img alt="Foto de ' + esc(fd(c.date)) + '" src="' + esc(src(m)) + '">'; $('vcap').textContent = fd(c.date, { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + n(c.weight) + ' kg'; $('view').showModal(); } else if ('x' in d) b.closest('dialog').close(); else if (d.det) { detail(d.det); $('det').showModal(); } else if (d.ec) { $('det').close(); openC(C.find(c => c.date === d.ec)); } else if (d.ej) openD(J.find(j => j.id === d.ej));
+    if ('new' in d) openC(C.find(c => c.date === iso(new Date()))); else if ('goal' in d) { closeMenu(); openG(); } else if (d.rm) { const m = P.splice(+d.rm, 1)[0]; if (m.id && !m.fresh) gone.push(m.id); else if (m.id) drop([m.id]); pend(); } else if (d.v) { const c = C.find(c => c.date === d.d), m = c?.media.find(m => m.id === d.v); if (!m) return; $('vbox').innerHTML = m.kind === 'video' ? '<video controls playsinline src="' + esc(src(m)) + '"></video>' : '<img alt="Foto de ' + esc(fd(c.date)) + '" src="' + esc(src(m)) + '">'; $('vcap').textContent = fd(c.date, { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + n(c.weight) + ' kg'; $('view').showModal(); } else if ('x' in d) b.closest('dialog').close(); else if (d.det) { detail(d.det); $('det').showModal(); } else if (d.ec) { $('det').close(); openC(C.find(c => c.date === d.ec)); } else if (d.ej) openD(J.find(j => j.id === d.ej));
     else if (d.xc || d.xj) {
       const o = d.xc ? C.find(c => c.date === d.xc) : J.find(j => j.id === d.xj); if (!o) return; const { id, ...keep } = o; if (d.xc) $('det').close();
       try {
