@@ -113,3 +113,8 @@ dialog[open]:not(#menu){animation:entra .2s ease-out}
 .fat-help{margin:-6px 0 0;font-size:14px}
 .fat-help .btn{margin:4px 6px 0 0}
 #dp .g label.full{grid-column:1/-1}
+
+/* ===== Ícone de perfil no canto direito do cabeçalho ===== */
+header #profBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);right:max(10px,env(safe-area-inset-right,0px));margin:0;border-radius:50%;transition:background-color .15s}
+header #profBtn:hover{background:#ffffff26}
+header #profBtn svg{width:28px;height:28px;stroke-width:2}
