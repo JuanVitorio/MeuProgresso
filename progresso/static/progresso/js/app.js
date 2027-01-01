@@ -43,7 +43,7 @@ export function start() {
     const c = C.find(x => x.date === date); if (!c) { $('det').close(); return; } curD = date; const prev = C.slice(0, C.indexOf(c)).reverse();
     $('dett').textContent = fd(date, { day: 'numeric', month: 'long', year: 'numeric' });
     const rows = ALL.slice(1).filter(m => c[m[0]] != null).map(([k, l, u]) => { const q = prev.find(x => x[k] != null); return '<tr><th scope="row">' + l + '</th><td style="font-weight:700">' + un(c[k], u) + '</td><td style="font-weight:400">' + (q ? chg(c[k] - q[k], u) : '') + '</td></tr>'; }).join('');
-    $('dbox').innerHTML = '<p class="big2">' + n(c.weight) + ' kg</p>' + (prev[0] ? '<p>' + chg(c.weight - prev[0].weight, 'kg') + ' em relação ao registro anterior</p>' : '<p class="soft">Primeiro registro</p>') + (rows ? '<table style="margin-top:16px">' + rows + '</table>' : '') + (c.note ? '<h2 style="margin-top:20px">Como foi a semana</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(c.note) + '</p>' : '') + '<h2 style="margin-top:20px">Fotos e vídeos</h2>' + (c.media?.length ? '<div class="thumbs">' + thumbs(c) + '</div>' : '<p class="soft">Nenhum arquivo. Toque em Editar para adicionar.</p>') + '<div class="act" style="margin-top:22px"><button class="link" data-xc="' + esc(date) + '">Excluir</button><button class="main" data-ec="' + esc(date) + '">Editar</button></div>';
+    $('dbox').innerHTML = '<p class="big2">' + n(c.weight) + ' kg</p>' + (prev[0] ? '<p>' + chg(c.weight - prev[0].weight, 'kg') + ' em relação ao registro anterior</p>' : '<p class="soft">Primeiro registro</p>') + (rows ? '<table style="margin-top:16px">' + rows + '</table>' : '') + (c.note ? '<h2 style="margin-top:20px">Como foi a semana</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(c.note) + '</p>' : '') + '<h2 style="margin-top:20px">Fotos e vídeos</h2>' + (c.media?.length ? '<div class="thumbs">' + thumbs(c) + '</div>' : '<p class="soft">Nenhum arquivo. Toque em Editar para adicionar.</p>') + '<div class="act" style="margin-top:22px"><button class="btn btn-danger-ghost" data-xc="' + esc(date) + '">Excluir</button><button class="main" data-ec="' + esc(date) + '">Editar</button></div>';
   }
   function compare() {
     const [a, b] = [$('s_a').value, $('s_b').value].sort().map(d => C.find(c => c.date === d)); if (!a || !b) return;
@@ -78,7 +78,7 @@ export function start() {
       if (v.length > 1) { const y = v.map(c => c[k]), lo = Math.min(...y), hi = Math.max(...y), t = days(f.date, e.date) || 1, P2 = v.map(c => [4 + 80 * days(f.date, c.date) / t, hi === lo ? 18 : 5 + 26 * (hi - c[k]) / (hi - lo)]); sp = '<svg aria-hidden="true"><polyline fill="none" stroke="var(--hot)" stroke-width="3" stroke-linejoin="round" points="' + P2.map(q => q.join()).join(' ') + '"/><circle r="4" fill="var(--ink)" cx="' + P2[P2.length - 1][0] + '" cy="' + P2[P2.length - 1][1] + '"/></svg>'; }
       return '<div class="row"><span>' + l + '</span><div><b>' + (e ? n(e[k]) + ' ' + u : '–') + '</b>' + (v.length > 1 ? '<div class="soft">' + sg(e[k] - f[k]) + ' ' + u + '</div>' : '') + '</div>' + sp + '</div>';
     }).join('');
-    $('dlist').innerHTML = J.length ? J.map(j => '<div class="item"><div class="t"><b>' + esc(fd(j.date, { weekday: 'long', day: 'numeric', month: 'long' })) + '</b><span><button class="link" data-ej="' + esc(j.id) + '">Editar</button><button class="link" data-xj="' + esc(j.id) + '">Excluir</button></span></div><p>' + esc(j.text) + '</p></div>').join('') : '<p class="card soft">Conte como foi seu dia: o que comeu, o treino, o sono. Pode escrever quando quiser, não só no dia da pesagem.</p>';
+    $('dlist').innerHTML = J.length ? J.map(j => '<div class="item"><div class="t"><b>' + esc(fd(j.date, { weekday: 'long', day: 'numeric', month: 'long' })) + '</b><span><button class="btn btn-ghost btn-sm" data-ej="' + esc(j.id) + '">Editar</button><button class="btn btn-danger-ghost btn-sm" data-xj="' + esc(j.id) + '">Excluir</button></span></div><p>' + esc(j.text) + '</p></div>').join('') : '<p class="card soft">Conte como foi seu dia: o que comeu, o treino, o sono. Pode escrever quando quiser, não só no dia da pesagem.</p>';
     $('hlist').innerHTML = C.length ? [...C].reverse().map(c => { const q = C[C.indexOf(c) - 1], k = c.media?.length; return '<button class="item reg" data-det="' + esc(c.date) + '"><span>' + esc(fd(c.date, { day: 'numeric', month: 'long', year: 'numeric' })) + '<small>' + (k ? k + (k > 1 ? ' arquivos' : ' arquivo') + ' de foto ou vídeo' : 'Sem fotos') + '</small></span><span><strong>' + n(c.weight) + ' kg</strong>' + (q ? '<small style="text-align:right">' + sg(c.weight - q.weight) + ' kg</small>' : '') + '</span></button>'; }).join('') : '<p class="card soft">Seus registros semanais aparecem aqui.</p>';
     if ($('det').open) detail(curD);
     $('cno').hidden = C.length > 1; $('cyes').hidden = C.length < 2;
@@ -156,13 +156,35 @@ export function start() {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if ('new' in d) openC(C.find(c => c.date === iso(new Date()))); else if ('goal' in d) { closeMenu(); openG(); } else if (d.rm) { const m = P.splice(+d.rm, 1)[0]; if (m.id && !m.fresh) gone.push(m.id); else if (m.id) drop([m.id]); pend(); } else if (d.v) { const c = C.find(c => c.date === d.d), m = c?.media.find(m => m.id === d.v); if (!m) return; $('vbox').innerHTML = m.kind === 'video' ? '<video controls playsinline src="' + esc(src(m)) + '"></video>' : '<img alt="Foto de ' + esc(fd(c.date)) + '" src="' + esc(src(m)) + '">'; $('vcap').textContent = fd(c.date, { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + n(c.weight) + ' kg'; $('view').showModal(); } else if ('x' in d) b.closest('dialog').close(); else if (d.det) { detail(d.det); $('det').showModal(); } else if (d.ec) { $('det').close(); openC(C.find(c => c.date === d.ec)); } else if (d.ej) openD(J.find(j => j.id === d.ej));
     else if (d.xc || d.xj) {
-      const o = d.xc ? C.find(c => c.date === d.xc) : J.find(j => j.id === d.xj); if (!o) return; const { id, ...keep } = o; if (d.xc) $('det').close();
+      const o = d.xc ? C.find(c => c.date === d.xc) : J.find(j => j.id === d.xj); if (!o) return; const { id, ...keep } = o;
+      const ok = await confirmar(d.xc
+        ? { titulo: 'Excluir este registro?', texto: 'O registro de ' + fd(o.date, { day: 'numeric', month: 'long', year: 'numeric' }) + ' será removido, com as fotos e vídeos dele. Você poderá desfazer por alguns segundos.' }
+        : { titulo: 'Excluir esta anotação?', texto: 'A anotação de ' + fd(o.date, { day: 'numeric', month: 'long', year: 'numeric' }) + ' será removida. Você poderá desfazer por alguns segundos.' });
+      if (!ok) return;
+      if (d.xc) $('det').close();
       try {
         if (d.xc) await store.deleteCheckin(d.xc); else await store.deleteDiary(d.xj); await refresh().catch(() => {});
         toast('Excluído.', async () => { if (d.xc) await store.saveCheckin(keep); else await store.saveDiary(d.xj, keep); await refresh(); }, () => drop((o.media || []).map(m => m.id)));
       } catch (x) { toast('Não consegui excluir. Tente de novo.'); }
     }
   });
+
+  // ---- caixa de confirmação ----
+  function confirmar({ titulo, texto, ok = 'Excluir' }) {
+    const d = $('conf'); $('conf_t').textContent = titulo; $('conf_p').textContent = texto; $('conf_ok').textContent = ok; d.returnValue = '';
+    return new Promise(res => { d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true }); d.showModal(); $('conf_no').focus(); });
+  }
+
+  // ---- fechar as caixas ao tocar fora delas (como nos apps de celular) ----
+  // Só fecha se o toque começou e terminou fora da caixa (arrastar para selecionar texto não fecha)
+  // e não enquanto estiver salvando/enviando arquivos.
+  let downFora = null;
+  for (const id of ['dc', 'dd', 'dg', 'det', 'view', 'conf']) {
+    const dlg = $(id);
+    const fora = e => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    dlg.addEventListener('pointerdown', e => { downFora = e.target === dlg && fora(e) ? dlg : null; });
+    dlg.addEventListener('click', e => { if (e.target === dlg && downFora === dlg && fora(e) && !dlg.querySelector('.main:disabled')) dlg.close(); downFora = null; });
+  }
 
   // ---- carregar dados ----
   const bad = m => { $('status').textContent = m; $('status').hidden = false; if (!allLoaded()) $('say').textContent = 'Seus dados não carregaram.'; };
