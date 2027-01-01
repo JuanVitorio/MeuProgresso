@@ -22,6 +22,7 @@ class Registro(models.Model):
     arm = models.DecimalField('braço (cm)', **_num(15, 250))
     thigh = models.DecimalField('coxa (cm)', **_num(15, 250))
     fat = models.DecimalField('gordura (%)', **_num(3, 70, digitos=5))
+    fat_estimated = models.BooleanField('gordura estimada pelo app', default=False)
     train = models.PositiveSmallIntegerField('treinos', null=True, blank=True,
                                              validators=[MaxValueValidator(21)])
     note = models.TextField('como foi a semana', blank=True, max_length=5000)
@@ -83,3 +84,16 @@ class Meta(models.Model):
     class Meta:
         verbose_name = 'meta'
         verbose_name_plural = 'meta'
+
+
+class Perfil(models.Model):
+    """Dados físicos do usuário, usados para estimar o % de gordura. Só existe uma linha (pk=1)."""
+    SEXOS = [('M', 'Masculino'), ('F', 'Feminino')]
+    sex = models.CharField('sexo', max_length=1, choices=SEXOS)
+    height = models.DecimalField('altura (cm)', max_digits=5, decimal_places=1,
+                                 validators=[MinValueValidator(100), MaxValueValidator(250)])
+    birth_date = models.DateField('data de nascimento')
+
+    class Meta:
+        verbose_name = 'perfil'
+        verbose_name_plural = 'perfil'

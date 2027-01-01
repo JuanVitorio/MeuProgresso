@@ -1,6 +1,7 @@
 // O app em si: início, medidas, histórico, comparar, diário, meta.
 // Os dados vêm de js/store.js (API do Django). Chamado por js/main.js.
 import { createStore } from './store.js';
+import { estimarGordura } from './estimativa.js';
 
 export function start() {
   const store = createStore();
@@ -14,7 +15,7 @@ export function start() {
   const fd = (s, o = { day: 'numeric', month: 'short' }) => D(s).toLocaleDateString('pt-BR', o);
   const days = (a, b) => Math.round((D(b) - D(a)) / 864e5);
   const num = s => { s = s.trim().replace(',', '.'); return s === '' ? null : /^\d+(\.\d+)?$/.test(s) ? +s : NaN; };
-  let P = [], gone = [], doneF = null, C = [], J = [], G = null, editC = null, editD = null, undoF = null, tt, loaded = false, urls = {};
+  let P = [], gone = [], doneF = null, C = [], J = [], G = null, editC = null, editD = null, undoF = null, tt, loaded = false, urls = {}, Pf = null, fatEst = false, fatAuto = false;
   const allLoaded = () => loaded;
   const plan = s => { if (!G || !G.date || !C.length) return null; const a = C[0], t = days(a.date, G.date); return t <= 0 ? G.goal : a.weight + (G.goal - a.weight) * Math.min(1, Math.max(0, days(a.date, s) / t)); };
 
@@ -42,7 +43,7 @@ export function start() {
   function detail(date) {
     const c = C.find(x => x.date === date); if (!c) { $('det').close(); return; } curD = date; const prev = C.slice(0, C.indexOf(c)).reverse();
     $('dett').textContent = fd(date, { day: 'numeric', month: 'long', year: 'numeric' });
-    const rows = ALL.slice(1).filter(m => c[m[0]] != null).map(([k, l, u]) => { const q = prev.find(x => x[k] != null); return '<tr><th scope="row">' + l + '</th><td style="font-weight:700">' + un(c[k], u) + '</td><td style="font-weight:400">' + (q ? chg(c[k] - q[k], u) : '') + '</td></tr>'; }).join('');
+    const rows = ALL.slice(1).filter(m => c[m[0]] != null).map(([k, l, u]) => { const q = prev.find(x => x[k] != null); return '<tr><th scope="row">' + l + '</th><td style="font-weight:700">' + (k === 'fat' && c.fat_estimated ? '~' + un(c[k], u) + ' <small class="soft">(estimada)</small>' : un(c[k], u)) + '</td><td style="font-weight:400">' + (q ? chg(c[k] - q[k], u) : '') + '</td></tr>'; }).join('');
     $('dbox').innerHTML = '<p class="big2">' + n(c.weight) + ' kg</p>' + (prev[0] ? '<p>' + chg(c.weight - prev[0].weight, 'kg') + ' em relação ao registro anterior</p>' : '<p class="soft">Primeiro registro</p>') + (rows ? '<table style="margin-top:16px">' + rows + '</table>' : '') + (c.note ? '<h2 style="margin-top:20px">Como foi a semana</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere">' + esc(c.note) + '</p>' : '') + '<h2 style="margin-top:20px">Fotos e vídeos</h2>' + (c.media?.length ? '<div class="thumbs">' + thumbs(c) + '</div>' : '<p class="soft">Nenhum arquivo. Toque em Editar para adicionar.</p>') + '<div class="act" style="margin-top:22px"><button class="btn btn-danger-ghost" data-xc="' + esc(date) + '">Excluir</button><button class="main" data-ec="' + esc(date) + '">Editar</button></div>';
   }
   function compare() {
@@ -50,7 +51,7 @@ export function start() {
     if (a === b) { $('cout').innerHTML = '<p class="card soft">Escolha duas datas diferentes.</p>'; return; }
     const L = ALL.filter(m => a[m[0]] != null || b[m[0]] != null), D2 = L.filter(m => a[m[0]] != null && b[m[0]] != null).map(m => [m[1], Math.round((b[m[0]] - a[m[0]]) * 10) / 10]), nm = f => D2.filter(f).map(x => x[0]).join(', ') || 'nada';
     const mx = Math.max(a.media?.length || 0, b.media?.length || 0), cell = (c, i) => { const m = c.media?.[i]; return '<div>' + (m ? th(m, c) : '<div class="th soft" style="display:grid;place-items:center">Sem foto</div>') + '</div>'; };
-    $('cout').innerHTML = '<div class="card"><p><strong class="down">↓ Diminuiu:</strong> ' + nm(x => x[1] < 0) + '</p><p><strong>↑ Aumentou:</strong> ' + nm(x => x[1] > 0) + '</p><p class="soft">' + days(a.date, b.date) + ' dias entre os registros</p></div><div class="card"><table><thead><tr><th scope="col">Medida</th><th scope="col">' + esc(fd(a.date)) + '</th><th scope="col">' + esc(fd(b.date)) + '</th><th scope="col">Mudança</th></tr></thead>' + L.map(([k, l, u]) => '<tr><th scope="row">' + l + (u && u !== '%' ? ' (' + u + ')' : u === '%' ? ' (%)' : '') + '</th><td>' + (a[k] != null ? n(a[k]) : '–') + '</td><td style="font-weight:400">' + (b[k] != null ? n(b[k]) : '–') + '</td><td>' + (a[k] != null && b[k] != null ? chg(b[k] - a[k], '') : '–') + '</td></tr>').join('') + '</table></div><div class="card"><h2>Fotos e vídeos</h2>' + (mx ? '<div class="cmp"><p>' + esc(fd(a.date)) + '</p><p>' + esc(fd(b.date)) + '</p>' + Array.from({ length: mx }, (_, i) => cell(a, i) + cell(b, i)).join('') + '</div>' : '<p class="soft">Nenhum dos dois registros tem fotos.</p>') + '</div>';
+    $('cout').innerHTML = '<div class="card"><p><strong class="down">↓ Diminuiu:</strong> ' + nm(x => x[1] < 0) + '</p><p><strong>↑ Aumentou:</strong> ' + nm(x => x[1] > 0) + '</p><p class="soft">' + days(a.date, b.date) + ' dias entre os registros</p></div><div class="card"><table><thead><tr><th scope="col">Medida</th><th scope="col">' + esc(fd(a.date)) + '</th><th scope="col">' + esc(fd(b.date)) + '</th><th scope="col">Mudança</th></tr></thead>' + L.map(([k, l, u]) => '<tr><th scope="row">' + l + (u && u !== '%' ? ' (' + u + ')' : u === '%' ? ' (%)' : '') + '</th><td>' + (a[k] != null ? (k === 'fat' && a.fat_estimated ? '~' : '') + n(a[k]) : '–') + '</td><td style="font-weight:400">' + (b[k] != null ? (k === 'fat' && b.fat_estimated ? '~' : '') + n(b[k]) : '–') + '</td><td>' + (a[k] != null && b[k] != null ? chg(b[k] - a[k], '') : '–') + '</td></tr>').join('') + '</table></div><div class="card"><h2>Fotos e vídeos</h2>' + (mx ? '<div class="cmp"><p>' + esc(fd(a.date)) + '</p><p>' + esc(fd(b.date)) + '</p>' + Array.from({ length: mx }, (_, i) => cell(a, i) + cell(b, i)).join('') + '</div>' : '<p class="soft">Nenhum dos dois registros tem fotos.</p>') + '</div>';
   }
   for (const i of ['s_a', 's_b']) $(i).onchange = e => { e.target.dataset.set = 1; compare(); };
   function render() {
@@ -76,7 +77,7 @@ export function start() {
     $('mlist').innerHTML = M.map(([k, l, u]) => {
       const v = C.filter(c => c[k] != null), e = v[v.length - 1], f = v[0]; let sp = '';
       if (v.length > 1) { const y = v.map(c => c[k]), lo = Math.min(...y), hi = Math.max(...y), t = days(f.date, e.date) || 1, P2 = v.map(c => [4 + 80 * days(f.date, c.date) / t, hi === lo ? 18 : 5 + 26 * (hi - c[k]) / (hi - lo)]); sp = '<svg aria-hidden="true"><polyline fill="none" stroke="var(--hot)" stroke-width="3" stroke-linejoin="round" points="' + P2.map(q => q.join()).join(' ') + '"/><circle r="4" fill="var(--ink)" cx="' + P2[P2.length - 1][0] + '" cy="' + P2[P2.length - 1][1] + '"/></svg>'; }
-      return '<div class="row"><span>' + l + '</span><div><b>' + (e ? n(e[k]) + ' ' + u : '–') + '</b>' + (v.length > 1 ? '<div class="soft">' + sg(e[k] - f[k]) + ' ' + u + '</div>' : '') + '</div>' + sp + '</div>';
+      return '<div class="row"><span>' + l + '</span><div><b>' + (e ? (k === 'fat' && e.fat_estimated ? '~' : '') + n(e[k]) + ' ' + u : '–') + '</b>' + (v.length > 1 ? '<div class="soft">' + sg(e[k] - f[k]) + ' ' + u + '</div>' : '') + '</div>' + sp + '</div>';
     }).join('');
     $('dlist').innerHTML = J.length ? J.map(j => '<div class="item"><div class="t"><b>' + esc(fd(j.date, { weekday: 'long', day: 'numeric', month: 'long' })) + '</b><span><button class="btn btn-ghost btn-sm" data-ej="' + esc(j.id) + '">Editar</button><button class="btn btn-danger-ghost btn-sm" data-xj="' + esc(j.id) + '">Excluir</button></span></div><p>' + esc(j.text) + '</p></div>').join('') : '<p class="card soft">Conte como foi seu dia: o que comeu, o treino, o sono. Pode escrever quando quiser, não só no dia da pesagem.</p>';
     $('hlist').innerHTML = C.length ? [...C].reverse().map(c => { const q = C[C.indexOf(c) - 1], k = c.media?.length; return '<button class="item reg" data-det="' + esc(c.date) + '"><span>' + esc(fd(c.date, { day: 'numeric', month: 'long', year: 'numeric' })) + '<small>' + (k ? k + (k > 1 ? ' arquivos' : ' arquivo') + ' de foto ou vídeo' : 'Sem fotos') + '</small></span><span><strong>' + n(c.weight) + ' kg</strong>' + (q ? '<small style="text-align:right">' + sg(c.weight - q.weight) + ' kg</small>' : '') + '</span></button>'; }).join('') : '<p class="card soft">Seus registros semanais aparecem aqui.</p>';
@@ -110,7 +111,8 @@ export function start() {
   const F = ['weight', ...M.map(m => m[0]), 'train'];
   function openC(c) {
     editC = c ? c.date : null; $('dct').textContent = c ? 'Editar registro' : 'Registrar semana'; $('c_date').value = c ? c.date : iso(new Date()); const z = C[C.length - 1];
-    F.forEach(k => { $('c_' + k).value = c && c[k] != null ? String(c[k]).replace('.', ',') : ''; $('c_' + k).placeholder = !c && z && z[k] != null ? 'Último: ' + n(z[k]) : ''; });
+    F.forEach(k => { $('c_' + k).value = c && c[k] != null ? String(c[k]).replace('.', ',') : ''; $('c_' + k).placeholder = k === 'fat' ? 'Opcional' : !c && z && z[k] != null ? 'Último: ' + n(z[k]) : ''; });
+    fatEst = !!(c && c.fat_estimated && c.fat != null); fatAuto = c ? fatEst : true; fatSync();
     $('c_note').value = c && c.note || ''; P = (c?.media || []).map(m => ({ ...m })); gone = []; pend(); $('ec').textContent = ''; $('dc').showModal();
   }
   function openD(j) { editD = j ? j.id : null; $('d_date').value = j ? j.date : iso(new Date()); $('d_text').value = j ? j.text : ''; $('ed').textContent = ''; $('dd').showModal(); }
@@ -120,7 +122,7 @@ export function start() {
     const b = form.querySelector('.main'); if (!allLoaded()) { $(err).textContent = 'Seus dados ainda não carregaram. Tente de novo em instantes.'; return; }
     b.disabled = true;
     try { await fn(); await refresh().catch(() => {}); form.closest('dialog').close(); toast('Salvo.'); }
-    catch (e) { $(err).textContent = e?.up ? ({ too_large: 'Um dos arquivos é grande demais.', quota_or_state: 'O espaço para fotos e vídeos acabou. Apague alguns para continuar.', unsupported_type: 'Um dos arquivos tem um formato não aceito.' }[e.up] || 'Não consegui enviar um dos arquivos. Toque em Salvar para tentar de novo.') : FAIL; }
+    catch (e) { $(err).textContent = e?.up ? ({ too_large: 'Um dos arquivos é grande demais.', quota_or_state: 'O espaço para fotos e vídeos acabou. Apague alguns para continuar.', unsupported_type: 'Um dos arquivos tem um formato não aceito.' }[e.up] || 'Não consegui enviar um dos arquivos. Toque em Salvar para tentar de novo.') : (e?.status === 400 && e.message ? e.message : FAIL); }
     b.disabled = false;
   }
   $('fc').onsubmit = e => {
@@ -128,8 +130,9 @@ export function start() {
     if (!r.date) return E('Escolha a data.'); if (r.date > iso(new Date())) return E('A data não pode ser no futuro.');
     for (const k of F) {
       const v = num($('c_' + k).value); if (v === null) { if (k === 'weight') return E('Informe o peso.'); r[k] = null; continue; }
-      const [lo, hi] = k === 'weight' ? [30, 300] : k === 'fat' ? [3, 70] : k === 'train' ? [0, 21] : [15, 250]; if (!(v >= lo && v <= hi) || (k === 'train' && v % 1)) { $('c_' + k).focus(); return E('Confira este valor: ' + $('c_' + k).closest('label').firstChild.data + '.'); } r[k] = v;
+      const [lo, hi] = k === 'weight' ? [30, 300] : k === 'fat' ? [3, 70] : k === 'train' ? [0, 21] : [15, 250]; if (!(v >= lo && v <= hi) || (k === 'train' && v % 1)) { $('c_' + k).focus(); return E('Confira este valor: ' + $('c_' + k).closest('label').firstChild.data.trim() + '.'); } r[k] = v;
     }
+    r.fat_estimated = fatEst && r.fat != null;
     if (r.date !== editC && C.some(c => c.date === r.date)) return E('Já existe um registro nesta data. Edite pelo Histórico ou escolha outra.');
     save($('fc'), 'ec', async () => {
       const q = P.filter(m => !m.id);
@@ -146,15 +149,15 @@ export function start() {
     save($('fd'), 'ed', () => store.saveDiary(editD, r));
   };
   $('fg').onsubmit = e => {
-    e.preventDefault(); const goal = num($('g_goal').value), height = G?.height ?? null, date = $('g_date').value, E = m => $('eg').textContent = m; const min = height ? 18.5 * (height / 100) ** 2 : 40;
+    e.preventDefault(); const goal = num($('g_goal').value), height = Pf?.height ?? G?.height ?? null, date = $('g_date').value, E = m => $('eg').textContent = m; const min = height ? 18.5 * (height / 100) ** 2 : 40;
     if (!(goal <= 300)) return E('Informe o peso desejado.'); if (goal < min) return E('Essa meta fica abaixo da faixa saudável.'); if (!date) return E('Escolha a data alvo.'); if (C.length && date <= C[0].date) return E('A data alvo precisa ser depois do início.');
-    save($('fg'), 'eg', () => store.saveGoal(height ? { goal, date, height } : { goal, date }));
+    save($('fg'), 'eg', () => store.saveGoal(G?.height ? { goal, date, height: G.height } : { goal, date }));
   };
   const openG = () => { $('g_goal').value = G ? String(G.goal).replace('.', ',') : ''; $('g_date').value = G ? G.date : ''; $('eg').textContent = ''; $('dg').showModal(); };
   $('newDay').onclick = () => openD(); $('undo').onclick = async () => { $('toast').hidden = true; clearTimeout(tt); doneF = null; try { await undoF(); } catch (e) { toast(FAIL); } };
   document.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if ('new' in d) openC(C.find(c => c.date === iso(new Date()))); else if ('goal' in d) { closeMenu(); openG(); } else if (d.rm) { const m = P.splice(+d.rm, 1)[0]; if (m.id && !m.fresh) gone.push(m.id); else if (m.id) drop([m.id]); pend(); } else if (d.v) { const c = C.find(c => c.date === d.d), m = c?.media.find(m => m.id === d.v); if (!m) return; $('vbox').innerHTML = m.kind === 'video' ? '<video controls playsinline src="' + esc(src(m)) + '"></video>' : '<img alt="Foto de ' + esc(fd(c.date)) + '" src="' + esc(src(m)) + '">'; $('vcap').textContent = fd(c.date, { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + n(c.weight) + ' kg'; $('view').showModal(); } else if ('x' in d) b.closest('dialog').close(); else if (d.det) { detail(d.det); $('det').showModal(); } else if (d.ec) { $('det').close(); openC(C.find(c => c.date === d.ec)); } else if (d.ej) openD(J.find(j => j.id === d.ej));
+    if ('new' in d) openC(C.find(c => c.date === iso(new Date()))); else if ('goal' in d) { closeMenu(); openG(); } else if ('profile' in d) { closeMenu(); openP(); } else if ('fatuse' in d) { fatAuto = true; fatSync(); } else if (d.rm) { const m = P.splice(+d.rm, 1)[0]; if (m.id && !m.fresh) gone.push(m.id); else if (m.id) drop([m.id]); pend(); } else if (d.v) { const c = C.find(c => c.date === d.d), m = c?.media.find(m => m.id === d.v); if (!m) return; $('vbox').innerHTML = m.kind === 'video' ? '<video controls playsinline src="' + esc(src(m)) + '"></video>' : '<img alt="Foto de ' + esc(fd(c.date)) + '" src="' + esc(src(m)) + '">'; $('vcap').textContent = fd(c.date, { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + n(c.weight) + ' kg'; $('view').showModal(); } else if ('x' in d) b.closest('dialog').close(); else if (d.det) { detail(d.det); $('det').showModal(); } else if (d.ec) { $('det').close(); openC(C.find(c => c.date === d.ec)); } else if (d.ej) openD(J.find(j => j.id === d.ej));
     else if (d.xc || d.xj) {
       const o = d.xc ? C.find(c => c.date === d.xc) : J.find(j => j.id === d.xj); if (!o) return; const { id, ...keep } = o;
       const ok = await confirmar(d.xc
@@ -169,6 +172,42 @@ export function start() {
     }
   });
 
+  // ---- perfil e estimativa de gordura ----
+  const fmtN = v => String(v).replace('.', ',');
+  function estimativa() {
+    if (!Pf) return null;
+    const peso = num($('c_weight').value), cint = num($('c_waist').value), data = $('c_date').value;
+    if (!(peso >= 30 && peso <= 300) || !data) return null;
+    return estimarGordura({ sexo: Pf.sex, altura: Pf.height, nascimento: Pf.birth, peso, cintura: cint >= 15 && cint <= 250 ? cint : null, data });
+  }
+  function fatSync() {
+    const est = estimativa(), f = $('c_fat'), h = $('fat_help');
+    if (fatAuto) { if (est) { f.value = fmtN(est.valor); fatEst = true; } else { f.value = ''; fatEst = false; } }
+    const btn = (attr, txt) => ' <button type="button" class="btn btn-ghost btn-sm" ' + attr + '>' + txt + '</button>';
+    let t;
+    if (!Pf) t = 'Pode deixar em branco. Se quiser uma estimativa, preencha seu perfil.' + btn('data-profile', 'Preencher perfil');
+    else if (fatEst && est) t = 'Estimativa automática: ~' + n(est.valor) + '% (com ' + est.fontes.join(', ') + '). Não é uma medição: se não bater com a realidade, altere o valor ou apague.' + btn('data-profile', 'Editar perfil');
+    else if (f.value.trim()) t = 'Valor informado por você.' + (est ? ' Estimativa do app: ~' + n(est.valor) + '%.' + btn('data-fatuse', 'Usar estimativa') : '');
+    else if (est) t = 'Pode deixar em branco. Estimativa do app: ~' + n(est.valor) + '%.' + btn('data-fatuse', 'Usar estimativa') + btn('data-profile', 'Editar perfil');
+    else t = 'Pode deixar em branco. A estimativa aparece quando você informar o peso (e para maiores de 18 anos).' + btn('data-profile', 'Editar perfil');
+    h.innerHTML = t;
+  }
+  ['c_weight', 'c_waist', 'c_date'].forEach(i => $(i).addEventListener('input', fatSync));
+  $('c_fat').addEventListener('input', () => { fatAuto = false; fatEst = false; fatSync(); });
+  function pEst() {
+    const z = C[C.length - 1], h = num($('p_height').value), s = $('p_sex').value, b = $('p_birth').value, el = $('p_est');
+    if (!z || !s || !(h >= 100 && h <= 250) || !b) { el.textContent = ''; return; }
+    const e = estimarGordura({ sexo: s, altura: h, nascimento: b, peso: z.weight, cintura: z.waist, data: z.date });
+    el.textContent = e ? 'Com o seu último registro, a estimativa de gordura fica em ~' + n(e.valor) + '%.' : 'Estimativa indisponível (só para maiores de 18 anos).';
+  }
+  ['p_sex', 'p_height', 'p_birth'].forEach(i => $(i).addEventListener('input', pEst));
+  function openP() { $('p_sex').value = Pf?.sex || ''; $('p_height').value = Pf ? fmtN(Pf.height) : ''; $('p_birth').value = Pf?.birth || ''; $('ep').textContent = ''; pEst(); $('dp').showModal(); }
+  $('fp').onsubmit = e => {
+    e.preventDefault(); const sex = $('p_sex').value, height = num($('p_height').value), birth = $('p_birth').value, E = m => $('ep').textContent = m;
+    if (!sex) return E('Escolha o sexo.'); if (!(height >= 100 && height <= 250)) return E('Informe a altura em centímetros (entre 100 e 250).'); if (!birth || birth > iso(new Date())) return E('Informe a data de nascimento.');
+    save($('fp'), 'ep', () => store.saveProfile({ sex, height, birth }));
+  };
+
   // ---- caixa de confirmação ----
   function confirmar({ titulo, texto, ok = 'Excluir' }) {
     const d = $('conf'); $('conf_t').textContent = titulo; $('conf_p').textContent = texto; $('conf_ok').textContent = ok; d.returnValue = '';
@@ -179,7 +218,7 @@ export function start() {
   // Só fecha se o toque começou e terminou fora da caixa (arrastar para selecionar texto não fecha)
   // e não enquanto estiver salvando/enviando arquivos.
   let downFora = null;
-  for (const id of ['dc', 'dd', 'dg', 'det', 'view', 'conf']) {
+  for (const id of ['dc', 'dd', 'dg', 'dp', 'det', 'view', 'conf']) {
     const dlg = $(id);
     const fora = e => { const r = dlg.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
     dlg.addEventListener('pointerdown', e => { downFora = e.target === dlg && fora(e) ? dlg : null; });
@@ -190,8 +229,8 @@ export function start() {
   const bad = m => { $('status').textContent = m; $('status').hidden = false; if (!allLoaded()) $('say').textContent = 'Seus dados não carregaram.'; };
   async function refresh() {
     const d = await store.loadAll();
-    C = d.checkins.filter(c => c.date && c.weight != null).sort((a, b) => a.date < b.date ? -1 : 1); J = d.diary; G = d.goal; urls = d.urls; loaded = true;
-    $('status').hidden = true; render();
+    C = d.checkins.filter(c => c.date && c.weight != null).sort((a, b) => a.date < b.date ? -1 : 1); J = d.diary; G = d.goal; Pf = d.profile; urls = d.urls; loaded = true;
+    $('status').hidden = true; render(); if ($('dc').open) fatSync();
   }
   const timer = setTimeout(() => { if (!allLoaded()) bad('Está demorando para carregar. Confira se o servidor (manage.py runserver) está rodando.'); }, 10000);
   refresh().then(() => clearTimeout(timer)).catch(() => { clearTimeout(timer); bad('Não consegui carregar seus dados. Recarregue a página.'); });
