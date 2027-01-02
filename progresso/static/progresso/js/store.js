@@ -28,13 +28,14 @@ export function createStore() {
         for (const m of c.media) urls[m.id] = m.url;
         c.media = c.media.map(m => ({ id: m.id, kind: m.kind }));
       }
-      return { checkins: d.checkins, diary: d.diary, goal: d.goal, urls };
+      return { checkins: d.checkins, diary: d.diary, goal: d.goal, profile: d.profile, urls };
     },
     saveCheckin(r) {
-      const body = { note: r.note || '', media: (r.media || []).map(m => m.id) };
+      const body = { note: r.note || '', fat_estimated: !!r.fat_estimated, media: (r.media || []).map(m => m.id) };
       for (const k of ['weight', 'waist', 'hip', 'chest', 'arm', 'thigh', 'fat', 'train']) body[k] = r[k] ?? null;
       return chamar('/api/registros/' + encodeURIComponent(r.date) + '/', { method: 'PUT', json: body });
     },
+    saveProfile(p) { return chamar('/api/perfil/', { method: 'PUT', json: p }); },
     deleteCheckin(date) { return chamar('/api/registros/' + encodeURIComponent(date) + '/', { method: 'DELETE' }); },
     saveDiary(id, r) { return chamar('/api/diario/' + id + '/', { method: 'PUT', json: { date: r.date, text: r.text } }); },
     deleteDiary(id) { return chamar('/api/diario/' + id + '/', { method: 'DELETE' }); },

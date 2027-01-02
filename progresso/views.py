@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 
-from .models import Diario, Meta, Midia, Registro
+from .models import Diario, Meta, Midia, Perfil, Registro
 
 NUMS = ['weight', 'waist', 'hip', 'chest', 'arm', 'thigh', 'fat', 'train']
 MAX_MIDIA = 32 * 1024 * 1024
@@ -73,7 +73,7 @@ def _midia_json(m):
 
 
 def _registro_json(r):
-    o = {'date': r.date.isoformat(), 'note': r.note or ''}
+    o = {'date': r.date.isoformat(), 'note': r.note or '', 'fat_estimated': bool(r.fat_estimated and r.fat is not None)}
     for k in NUMS:
         o[k] = _f(getattr(r, k))
     o['media'] = [_midia_json(m) for m in r.media.all()]
@@ -102,7 +102,9 @@ def dados(request):
         goal = {'goal': _f(meta.goal), 'date': meta.date.isoformat()}
         if meta.height is not None:
             goal['height'] = _f(meta.height)
+    perfil = Perfil.objects.filter(pk=1).first()
     return JsonResponse({
+        'profile': {'sex': perfil.sex, 'height': _f(perfil.height), 'birth': perfil.birth_date.isoformat()} if perfil else None,
         'checkins': [_registro_json(r) for r in Registro.objects.prefetch_related('media')],
         'diary': [{'id': str(d.id), 'date': d.date.isoformat(), 'text': d.text} for d in Diario.objects.all()],
         'goal': goal,
@@ -131,6 +133,7 @@ def registro(request, data):
             raise Erro('Informe o peso.')
         if r.train is not None and r.train != int(r.train):
             raise Erro('Treinos precisa ser um número inteiro.')
+        r.fat_estimated = bool(j.get('fat_estimated')) and r.fat is not None
         r.note = str(j.get('note') or '')
         r.full_clean()
         r.save()
@@ -207,4 +210,25 @@ def meta(request):
         raise Erro('Informe o peso desejado.')
     m.full_clean()
     m.save()
+    return JsonResponse({'ok': True})
+
+
+@require_http_methods(['PUT'])
+@api
+def perfil(request):
+    j = request.json
+    p = Perfil.objects.filter(pk=1).first() or Perfil(pk=1)
+    p.sex = str(j.get('sex') or '')
+    if p.sex not in ('M', 'F'):
+        raise Erro('Escolha o sexo.')
+    p.height = _dec(j.get('height'), 'altura')
+    if p.height is None:
+        raise Erro('Informe a altura.')
+    p.birth_date = _data(j.get('birth'))
+    hoje = Date.today()
+    idade = hoje.year - p.birth_date.year - ((hoje.month, hoje.day) < (p.birth_date.month, p.birth_date.day))
+    if not 10 <= idade <= 120:
+        raise Erro('Confira a data de nascimento.')
+    p.full_clean()
+    p.save()
     return JsonResponse({'ok': True})

@@ -81,3 +81,63 @@ textarea{min-height:110px;resize:vertical}
   #menu .head{padding-left:14px}
   #toast{left:276px}
 }
+
+/* ===== Botões ===== */
+.btn,.main{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border:1px solid transparent;border-radius:12px;font-weight:500;font-size:16px;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .05s}
+.btn:active:not(:disabled),.main:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled,.main:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.main{background:var(--hot);color:#fff;box-shadow:0 1px 2px #0b63e54d}
+.main:hover:not(:disabled){background:#0950bb}
+.btn-ghost{background:#fff;color:var(--ink);border-color:#c5cfdd}
+.btn-ghost:hover:not(:disabled){background:var(--field);border-color:#9fb0c6}
+.btn-danger{background:#d32f2f;color:#fff;box-shadow:0 1px 2px #d32f2f4d}
+.btn-danger:hover:not(:disabled){background:#b71c1c}
+.btn-danger-ghost{background:#fff;color:#b3173b;border-color:#efb3bd}
+.btn-danger-ghost:hover:not(:disabled){background:#fdecef;border-color:#d9788a}
+.btn-onblue{background:transparent;color:#fff;border-color:#ffffffa6}
+.btn-onblue:hover:not(:disabled){background:#ffffff3d}
+.btn-ondark{background:transparent;color:#fff;border-color:#ffffff73}
+.btn-ondark:hover:not(:disabled){background:#ffffff26}
+.btn-sm{min-height:40px;padding:6px 14px;font-size:15px}
+.act .btn,.act .main{min-width:100px}
+.item .t>span{display:flex;gap:8px}
+#toast .btn{flex:none}
+
+/* ===== Caixa de confirmação e animação das janelas ===== */
+#conf{margin:auto;border-radius:22px;width:min(400px,calc(100% - 40px));padding:24px 22px}
+#conf p{margin-top:8px}#conf .act{margin-top:22px}
+dialog[open]:not(#menu){animation:entra .2s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(16px)}}
+
+/* ===== Perfil e estimativa de gordura ===== */
+.fat-help{margin:-6px 0 0;font-size:14px}
+.fat-help .btn{margin:4px 6px 0 0}
+#dp .g label.full{grid-column:1/-1}
+
+/* ===== Ícone de perfil no canto direito do cabeçalho ===== */
+header #profBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);right:max(10px,env(safe-area-inset-right,0px));margin:0;border-radius:50%;transition:background-color .15s}
+header #profBtn:hover{background:#ffffff26}
+header #profBtn svg{width:28px;height:28px;stroke-width:2}
+
+/* ===== Revisão de usabilidade ===== */
+/* grupos do formulário */
+fieldset{border:0;margin:22px 0 0;padding:0;min-width:0}
+fieldset legend{padding:0;font-weight:700;font-size:16px}
+fieldset .g{margin-block:10px 0}
+.hint{font-size:14px;margin-top:4px}
+
+/* campo inválido: borda + fundo, não só texto */
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border:2px solid var(--bad);background:#fff5f7}
+
+/* progresso (neutro) separado do erro (vermelho) e botão carregando */
+.prog{display:flex;align-items:center;gap:10px;color:var(--soft);margin-top:14px}
+.prog::before,.main.loading::before{content:'';flex:none;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}
+.main.loading:disabled{opacity:.85;cursor:progress}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* linhas clicáveis do histórico ganham seta */
+.reg>span:nth-child(2){margin-left:auto;text-align:right}
+.reg::after{content:'›' / '';font-size:28px;line-height:1;color:var(--soft);margin-left:2px}
+
+/* alvos de toque confortáveis em telas de toque */
+@media (pointer:coarse){.btn-sm{min-height:44px}}

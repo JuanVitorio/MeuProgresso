@@ -10,4 +10,5 @@ urlpatterns = [
     path('api/midia/<uuid:pk>/', views.midia_apagar),
     path('api/diario/<uuid:pk>/', views.diario),
     path('api/meta/', views.meta),
+    path('api/perfil/', views.perfil),
 ]

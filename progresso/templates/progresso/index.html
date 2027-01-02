@@ -16,12 +16,12 @@
 
 <!-- ============ App ============ -->
 <div id="app">
-<header><div class="w"><button id="menuBtn" aria-label="Abrir menu" aria-haspopup="dialog"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M4 7h18M4 13h18M4 19h18"/></svg></button><b id="where">Início</b></div></header>
+<header><div class="w"><button id="menuBtn" aria-label="Abrir menu" aria-haspopup="dialog"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M4 7h18M4 13h18M4 19h18"/></svg></button><b id="where">Início</b><button id="profBtn" data-profile aria-label="Meu perfil" title="Meu perfil"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="9.5" r="4.5"/><path d="M4.5 22c.8-4.4 4.3-7 8.5-7s7.7 2.6 8.5 7"/></svg></button></div></header>
 <p id="status" class="w" role="status" hidden></p>
 
 <section id="inicio" class="view"><div class="w">
  <div class="card hero full">
-  <div class="top"><p>Peso atual</p><button class="link" data-goal>Editar meta</button></div>
+  <div class="top"><p>Peso atual</p><button class="btn btn-onblue btn-sm" data-goal>Editar meta</button></div>
   <p id="big">–<small>kg</small></p>
   <h1 id="say">Carregando…</h1>
   <div class="bar" role="progressbar" aria-label="Progresso até a meta" aria-valuemin="0" aria-valuemax="100" id="pb"><i id="fill"></i></div>
@@ -40,25 +40,37 @@
 <section id="historico" class="view w" hidden><div class="head"><h1>Histórico</h1><button class="main" data-new>Registrar</button></div><div id="hlist"></div></section>
 
 <dialog id="menu" aria-label="Menu"><div class="head"><h2>Menu</h2><button class="x" data-x aria-label="Fechar menu">×</button></div><nav aria-label="Seções"><a href="#inicio">Início</a><a href="#medidas">Medidas</a><a href="#historico">Histórico</a><a href="#comparar">Comparar</a><a href="#diario">Diário</a></nav><hr><button class="g0" data-goal>Editar meta</button></dialog>
-<dialog id="det" aria-labelledby="dett"><div class="head"><h2 id="dett"></h2><button class="link" data-x>Fechar</button></div><div id="dbox"></div></dialog>
-<dialog id="view" aria-label="Foto ou vídeo"><div id="vbox"></div><div class="act" style="align-items:center;justify-content:space-between;margin-top:8px"><span id="vcap"></span><button class="link" data-x>Fechar</button></div></dialog>
-<div id="toast" role="status" hidden><span id="tmsg"></span><button class="link" id="undo">Desfazer</button></div>
+<dialog id="det" aria-labelledby="dett"><div class="head"><h2 id="dett"></h2><button class="btn btn-ghost btn-sm" data-x>Fechar</button></div><div id="dbox"></div></dialog>
+<dialog id="view" aria-label="Foto ou vídeo"><div id="vbox"></div><div class="act" style="align-items:center;justify-content:space-between;margin-top:8px"><span id="vcap"></span><button class="btn btn-ondark btn-sm" data-x>Fechar</button></div></dialog>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button class="btn btn-ondark btn-sm" id="undo">Desfazer</button></div>
 
+<dialog id="conf" aria-labelledby="conf_t"><form method="dialog"><h2 id="conf_t"></h2><p class="soft" id="conf_p"></p><div class="act"><button class="btn btn-ghost" id="conf_no" value="cancel">Cancelar</button><button class="btn btn-danger" id="conf_ok" value="ok">Excluir</button></div></form></dialog>
 <dialog id="dc" aria-labelledby="dct"><form id="fc" novalidate><h2 id="dct">Registrar semana</h2>
-<div class="g"><label>Data<input type="date" id="c_date"></label><label>Peso (kg)<input id="c_weight" inputmode="decimal" autocomplete="off"></label>
+<p class="soft hint">Só a data e o peso são obrigatórios.</p>
+<div class="g"><label>Data<input type="date" id="c_date"></label><label>Peso (kg)<input id="c_weight" inputmode="decimal" autocomplete="off"></label></div>
+<fieldset><legend>Medidas <span class="soft">(opcional)</span></legend><div class="g">
 <label>Cintura (cm)<input id="c_waist" inputmode="decimal" autocomplete="off"></label><label>Quadril (cm)<input id="c_hip" inputmode="decimal" autocomplete="off"></label>
 <label>Peito (cm)<input id="c_chest" inputmode="decimal" autocomplete="off"></label><label>Braço (cm)<input id="c_arm" inputmode="decimal" autocomplete="off"></label>
-<label>Coxa (cm)<input id="c_thigh" inputmode="decimal" autocomplete="off"></label><label>Gordura (%)<input id="c_fat" inputmode="decimal" autocomplete="off"></label>
+<label>Coxa (cm)<input id="c_thigh" inputmode="decimal" autocomplete="off"></label>
+<label>Gordura (%)<input id="c_fat" inputmode="decimal" autocomplete="off"></label><p class="soft fat-help full" id="fat_help"></p></div></fieldset>
+<fieldset><legend>A semana <span class="soft">(opcional)</span></legend><div class="g">
 <label class="full">Treinos na semana<input id="c_train" inputmode="numeric" autocomplete="off"></label>
-<label class="full">Como foi a semana?<textarea id="c_note" placeholder="Alimentação, sono, disposição, o que funcionou"></textarea></label>
-<div class="full" id="mbox"><span style="font-size:15px">Fotos e vídeos</span><label id="pick">Escolher arquivos<input type="file" id="c_media" multiple accept="image/*,video/mp4,video/webm"></label><p class="soft" style="font-size:14px;margin-top:6px">Vídeos em MP4 ou WebM, até 32 MB cada.</p><div class="thumbs" id="pend"></div></div></div>
-<p class="err" id="ec" role="alert"></p><div class="act"><button type="button" class="link" data-x>Cancelar</button><button class="main">Salvar</button></div></form></dialog>
+<label class="full">Como foi a semana?<textarea id="c_note" placeholder="Alimentação, sono, disposição, o que funcionou"></textarea></label></div></fieldset>
+<fieldset id="mbox"><legend>Fotos e vídeos <span class="soft">(opcional)</span></legend><label id="pick">Escolher arquivos<input type="file" id="c_media" multiple accept="image/*,video/mp4,video/webm"></label><p class="soft hint">Vídeos em MP4 ou WebM, até 32 MB cada.</p><div class="thumbs" id="pend"></div></fieldset>
+<p class="prog" id="pc" role="status" aria-live="polite" hidden></p>
+<p class="err" id="ec" role="alert"></p><div class="act"><button type="button" class="btn btn-ghost" data-x>Cancelar</button><button class="main">Salvar</button></div></form></dialog>
 <dialog id="dd" aria-labelledby="ddt"><form id="fd" novalidate><h2 id="ddt">Como foi o dia?</h2>
 <div class="g"><label class="full">Data<input type="date" id="d_date"></label><label class="full">Seu dia<textarea id="d_text" placeholder="O que comeu, treino, sono, humor"></textarea></label></div>
-<p class="err" id="ed" role="alert"></p><div class="act"><button type="button" class="link" data-x>Cancelar</button><button class="main">Salvar</button></div></form></dialog>
+<p class="err" id="ed" role="alert"></p><div class="act"><button type="button" class="btn btn-ghost" data-x>Cancelar</button><button class="main">Salvar</button></div></form></dialog>
+<dialog id="dp" aria-labelledby="dpt"><form id="fp" novalidate><h2 id="dpt">Meu perfil</h2>
+<p class="soft">Usado para estimar seu percentual de gordura e calcular o peso mínimo saudável da meta. Fica só neste computador.</p>
+<div class="g"><label class="full">Sexo (usado na fórmula)<select id="p_sex"><option value="">Escolha</option><option value="M">Masculino</option><option value="F">Feminino</option></select></label>
+<label>Altura (cm)<input id="p_height" inputmode="decimal" autocomplete="off" placeholder="Ex.: 175"></label><label>Nascimento<input type="date" id="p_birth"></label></div>
+<p class="soft" id="p_est" style="margin-bottom:8px"></p>
+<p class="err" id="ep" role="alert"></p><div class="act"><button type="button" class="btn btn-ghost" data-x>Cancelar</button><button class="main">Salvar</button></div></form></dialog>
 <dialog id="dg" aria-labelledby="dgt"><form id="fg" novalidate><h2 id="dgt">Sua meta</h2>
 <div class="g"><label>Peso desejado (kg)<input id="g_goal" inputmode="decimal" autocomplete="off"></label><label>Data alvo<input type="date" id="g_date"></label></div>
-<p class="err" id="eg" role="alert"></p><div class="act"><button type="button" class="link" data-x>Cancelar</button><button class="main">Salvar</button></div></form></dialog>
+<p class="err" id="eg" role="alert"></p><div class="act"><button type="button" class="btn btn-ghost" data-x>Cancelar</button><button class="main">Salvar</button></div></form></dialog>
 </div>
 
 <noscript><p style="padding:24px">O Meu progresso precisa de JavaScript para funcionar.</p></noscript>

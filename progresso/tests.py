@@ -29,7 +29,7 @@ class ApiTests(TestCase):
     def test_index_e_dados_vazios(self):
         self.assertEqual(self.client.get('/').status_code, 200)
         d = self.client.get('/api/dados/').json()
-        self.assertEqual(d, {'checkins': [], 'diary': [], 'goal': None})
+        self.assertEqual(d, {'profile': None, 'checkins': [], 'diary': [], 'goal': None})
 
     def test_registro_criar_editar_limpar_campo_e_excluir(self):
         r = self.put('/api/registros/2026-12-01/', {'weight': 80, 'waist': 90, 'train': 3, 'note': 'oi'})
@@ -101,3 +101,36 @@ class ApiTests(TestCase):
         self.assertEqual(r.status_code, 403)
         r = self.client.get('/api/dados/', HTTP_HOST='evil.example.com')
         self.assertEqual(r.status_code, 400)
+
+
+class PerfilTests(TestCase):
+    def put(self, url, dados):
+        return self.client.put(url, json.dumps(dados), content_type='application/json')
+
+    def test_perfil_salvar_editar_e_ler(self):
+        self.assertIsNone(self.client.get('/api/dados/').json()['profile'])
+        r = self.put('/api/perfil/', {'sex': 'M', 'height': 180, 'birth': '1995-05-10'})
+        self.assertEqual(r.status_code, 200, r.content)
+        self.put('/api/perfil/', {'sex': 'F', 'height': '165.5', 'birth': '1995-05-10'})
+        self.assertEqual(self.client.get('/api/dados/').json()['profile'],
+                         {'sex': 'F', 'height': 165.5, 'birth': '1995-05-10'})
+
+    def test_perfil_validacoes(self):
+        ok = {'sex': 'M', 'height': 180, 'birth': '1995-05-10'}
+        for ruim in ({**ok, 'sex': ''}, {**ok, 'sex': 'X'}, {**ok, 'height': 50}, {**ok, 'height': None},
+                     {**ok, 'birth': '2999-01-01'}, {**ok, 'birth': '2024-01-01'}, {**ok, 'birth': 'abc'}):
+            self.assertEqual(self.put('/api/perfil/', ruim).status_code, 400, ruim)
+
+    def test_gordura_opcional_e_marcada_como_estimada(self):
+        # sem gordura: salva normalmente
+        r = self.put('/api/registros/2026-12-01/', {'weight': 80}).json()
+        self.assertIsNone(r['fat']); self.assertFalse(r['fat_estimated'])
+        # estimada
+        r = self.put('/api/registros/2026-12-01/', {'weight': 80, 'fat': 22.5, 'fat_estimated': True}).json()
+        self.assertEqual((r['fat'], r['fat_estimated']), (22.5, True))
+        # medida pelo usuário
+        r = self.put('/api/registros/2026-12-01/', {'weight': 80, 'fat': 21, 'fat_estimated': False}).json()
+        self.assertFalse(r['fat_estimated'])
+        # sem valor de gordura, a marca "estimada" é descartada
+        r = self.put('/api/registros/2026-12-01/', {'weight': 80, 'fat': None, 'fat_estimated': True}).json()
+        self.assertFalse(r['fat_estimated'])
