@@ -46,13 +46,18 @@
 
 <dialog id="conf" aria-labelledby="conf_t"><form method="dialog"><h2 id="conf_t"></h2><p class="soft" id="conf_p"></p><div class="act"><button class="btn btn-ghost" id="conf_no" value="cancel">Cancelar</button><button class="btn btn-danger" id="conf_ok" value="ok">Excluir</button></div></form></dialog>
 <dialog id="dc" aria-labelledby="dct"><form id="fc" novalidate><h2 id="dct">Registrar semana</h2>
-<div class="g"><label>Data<input type="date" id="c_date"></label><label>Peso (kg)<input id="c_weight" inputmode="decimal" autocomplete="off"></label>
+<p class="soft hint">Só a data e o peso são obrigatórios.</p>
+<div class="g"><label>Data<input type="date" id="c_date"></label><label>Peso (kg)<input id="c_weight" inputmode="decimal" autocomplete="off"></label></div>
+<fieldset><legend>Medidas <span class="soft">(opcional)</span></legend><div class="g">
 <label>Cintura (cm)<input id="c_waist" inputmode="decimal" autocomplete="off"></label><label>Quadril (cm)<input id="c_hip" inputmode="decimal" autocomplete="off"></label>
 <label>Peito (cm)<input id="c_chest" inputmode="decimal" autocomplete="off"></label><label>Braço (cm)<input id="c_arm" inputmode="decimal" autocomplete="off"></label>
-<label>Coxa (cm)<input id="c_thigh" inputmode="decimal" autocomplete="off"></label><label class="full">Gordura (%) <span class="soft">— opcional</span><input id="c_fat" inputmode="decimal" autocomplete="off"></label><p class="soft fat-help full" id="fat_help"></p>
+<label>Coxa (cm)<input id="c_thigh" inputmode="decimal" autocomplete="off"></label>
+<label>Gordura (%)<input id="c_fat" inputmode="decimal" autocomplete="off"></label><p class="soft fat-help full" id="fat_help"></p></div></fieldset>
+<fieldset><legend>A semana <span class="soft">(opcional)</span></legend><div class="g">
 <label class="full">Treinos na semana<input id="c_train" inputmode="numeric" autocomplete="off"></label>
-<label class="full">Como foi a semana?<textarea id="c_note" placeholder="Alimentação, sono, disposição, o que funcionou"></textarea></label>
-<div class="full" id="mbox"><span style="font-size:15px">Fotos e vídeos</span><label id="pick">Escolher arquivos<input type="file" id="c_media" multiple accept="image/*,video/mp4,video/webm"></label><p class="soft" style="font-size:14px;margin-top:6px">Vídeos em MP4 ou WebM, até 32 MB cada.</p><div class="thumbs" id="pend"></div></div></div>
+<label class="full">Como foi a semana?<textarea id="c_note" placeholder="Alimentação, sono, disposição, o que funcionou"></textarea></label></div></fieldset>
+<fieldset id="mbox"><legend>Fotos e vídeos <span class="soft">(opcional)</span></legend><label id="pick">Escolher arquivos<input type="file" id="c_media" multiple accept="image/*,video/mp4,video/webm"></label><p class="soft hint">Vídeos em MP4 ou WebM, até 32 MB cada.</p><div class="thumbs" id="pend"></div></fieldset>
+<p class="prog" id="pc" role="status" aria-live="polite" hidden></p>
 <p class="err" id="ec" role="alert"></p><div class="act"><button type="button" class="btn btn-ghost" data-x>Cancelar</button><button class="main">Salvar</button></div></form></dialog>
 <dialog id="dd" aria-labelledby="ddt"><form id="fd" novalidate><h2 id="ddt">Como foi o dia?</h2>
 <div class="g"><label class="full">Data<input type="date" id="d_date"></label><label class="full">Seu dia<textarea id="d_text" placeholder="O que comeu, treino, sono, humor"></textarea></label></div>

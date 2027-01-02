@@ -94,7 +94,7 @@ textarea{min-height:110px;resize:vertical}
 .btn-danger:hover:not(:disabled){background:#b71c1c}
 .btn-danger-ghost{background:#fff;color:#b3173b;border-color:#efb3bd}
 .btn-danger-ghost:hover:not(:disabled){background:#fdecef;border-color:#d9788a}
-.btn-onblue{background:#ffffff26;color:#fff;border-color:#ffffff66}
+.btn-onblue{background:transparent;color:#fff;border-color:#ffffffa6}
 .btn-onblue:hover:not(:disabled){background:#ffffff3d}
 .btn-ondark{background:transparent;color:#fff;border-color:#ffffff73}
 .btn-ondark:hover:not(:disabled){background:#ffffff26}
@@ -118,3 +118,26 @@ dialog[open]:not(#menu){animation:entra .2s ease-out}
 header #profBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 6px);right:max(10px,env(safe-area-inset-right,0px));margin:0;border-radius:50%;transition:background-color .15s}
 header #profBtn:hover{background:#ffffff26}
 header #profBtn svg{width:28px;height:28px;stroke-width:2}
+
+/* ===== Revisão de usabilidade ===== */
+/* grupos do formulário */
+fieldset{border:0;margin:22px 0 0;padding:0;min-width:0}
+fieldset legend{padding:0;font-weight:700;font-size:16px}
+fieldset .g{margin-block:10px 0}
+.hint{font-size:14px;margin-top:4px}
+
+/* campo inválido: borda + fundo, não só texto */
+input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border:2px solid var(--bad);background:#fff5f7}
+
+/* progresso (neutro) separado do erro (vermelho) e botão carregando */
+.prog{display:flex;align-items:center;gap:10px;color:var(--soft);margin-top:14px}
+.prog::before,.main.loading::before{content:'';flex:none;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .7s linear infinite}
+.main.loading:disabled{opacity:.85;cursor:progress}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* linhas clicáveis do histórico ganham seta */
+.reg>span:nth-child(2){margin-left:auto;text-align:right}
+.reg::after{content:'›' / '';font-size:28px;line-height:1;color:var(--soft);margin-left:2px}
+
+/* alvos de toque confortáveis em telas de toque */
+@media (pointer:coarse){.btn-sm{min-height:44px}}
